@@ -56,6 +56,7 @@ mod tests {
         hash::MessageDigest,
         nid::Nid,
         pkey::PKey,
+        sign::Signer,
         ssl::{Ssl, SslAcceptor, SslMethod},
         x509::{X509, X509NameBuilder, extension::SubjectAlternativeName},
     };
@@ -84,8 +85,7 @@ mod tests {
             .dns("localhost")
             .build(&cert.x509v3_context(None, None))?;
         cert.append_extension(&san)?;
-        cert.sign(&key, MessageDigest::sha256())?;
-        let cert = cert.build();
+        let cert = cert.sign(Signer::new_oneshot(MessageDigest::sha256(), &key)?)?;
 
         let der = cert.to_der()?;
         let store = CertStore::builder().add_der_cert(&der).build()?;
