@@ -2262,7 +2262,7 @@ dependencies = [
 [[package]]
 name = "wreq"
 version = "0.16.1"
-source = "git+https://github.com/codeandsolder/wreq-exp.git?rev=032201ede57f9ff30455e2b4351f6cefb96d9bbd#032201ede57f9ff30455e2b4351f6cefb96d9bbd"
+source = "git+https://github.com/codeandsolder/wreq-exp.git?rev=d2bc301b91e915bf800b4c85c49e7a54c366dfad#d2bc301b91e915bf800b4c85c49e7a54c366dfad"
 dependencies = [
  "base64",
  "btls",
