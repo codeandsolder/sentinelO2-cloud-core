@@ -81,9 +81,7 @@ mod tests {
         let not_after = Asn1Time::days_from_now(1)?;
         cert.set_not_before(&not_before)?;
         cert.set_not_after(&not_after)?;
-        let san = SubjectAlternativeName::new()
-            .dns("localhost")
-            .build(&cert.x509v3_context(None, None))?;
+        let san = SubjectAlternativeName::new().dns("localhost").build()?;
         cert.append_extension(&san)?;
         let cert = cert.sign(Signer::new_oneshot(MessageDigest::sha256(), &key)?)?;
 
