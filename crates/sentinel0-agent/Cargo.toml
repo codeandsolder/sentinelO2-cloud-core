@@ -22,7 +22,8 @@ memchr.workspace = true
 rand.workspace = true
 regex.workspace = true
 renamest.workspace = true
-wreq = { workspace = true, features = ["ws"] }
+wreq.workspace = true
+wreq-util.workspace = true
 sentinel0-proto = { path = "../sentinel0-proto" }
 sentinel0-transport = { path = "../sentinel0-transport" }
 serde.workspace = true

@@ -1,6 +1,7 @@
 //! Agent-specific hub WebSocket handshake.
 use http::{HeaderValue, StatusCode, Uri, header::AUTHORIZATION};
-use wreq::{Client, ws::WebSocket};
+use wreq::Client;
+use wreq_util::{WebSocketExt as _, ws::WebSocket};
 
 #[derive(Debug, thiserror::Error)]
 pub enum HubConnectError {
@@ -9,7 +10,7 @@ pub enum HubConnectError {
     #[error("hub rejected WebSocket handshake: HTTP {0}")]
     Status(StatusCode),
     #[error(transparent)]
-    Transport(#[from] wreq::Error),
+    Transport(#[from] wreq_util::ws::Error),
 }
 
 pub async fn connect_hub(
@@ -158,13 +159,13 @@ mod tests {
             .build()?;
         let url = format!("wss://localhost:{}", addr.port());
         let mut ws = connect_hub(&client, &url, token).await?;
-        ws.send(wreq::ws::message::Message::Text(
+        ws.send(wreq_util::ws::message::Message::Text(
             "encrypted round trip".into(),
         ))
         .await?;
         let echoed = timeout(TLS_TIMEOUT, ws.recv()).await?.test_value()??;
         assert!(
-            matches!(echoed, wreq::ws::message::Message::Text(text) if text.as_str() == "encrypted round trip")
+            matches!(echoed, wreq_util::ws::message::Message::Text(text) if text.as_str() == "encrypted round trip")
         );
         timeout(TLS_TIMEOUT, server).await???;
         Ok(())

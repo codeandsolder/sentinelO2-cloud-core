@@ -33,7 +33,8 @@ proptest = "1.11.0"
 rand = "0.10.3"
 renamest = "0.1.3"
 regex = "1.13.1"
-wreq = { git = "https://github.com/codeandsolder/wreq-exp.git", rev = "ef6281916771b753d50a3d098332581814f31deb", default-features = false, features = ["tokio-rt", "http2", "native-roots", "webpki-roots", "stream"] }
+wreq = { git = "https://github.com/codeandsolder/wreq-exp.git", rev = "fe4bbd1431a3ad651b73eb8d15eea7bc24c19631", default-features = false, features = ["tokio-rt", "http2", "native-roots", "webpki-roots", "stream"] }
+wreq-util = { git = "https://github.com/codeandsolder/wreq-util-exp.git", rev = "565df1c425580b3f9d8fa427065b1896243380ac", default-features = false, features = ["ws", "tokio-rt"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
 sha2 = "0.11.0"
