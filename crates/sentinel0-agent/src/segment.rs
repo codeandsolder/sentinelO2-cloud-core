@@ -639,34 +639,11 @@ fn walk_command(
     match command {
         Command::Simple(simple) => walk_simple(simple, analysis, depth),
         Command::Compound(compound, redirects) => {
-            scan_redirects(redirects.as_ref(), analysis, depth)?;
-            walk_compound(compound, analysis, depth)
+            walk_compound(compound, redirects.as_ref(), analysis, depth)
         }
         Command::Function(_) => Err(UnparseableCommand(
             "function definitions are not supported by exec policy".into(),
         )),
-        Command::ExtendedTest(test, redirects) => {
-            let filter_position = depth > 0 || analysis.seen_top_level_command;
-            if depth == 0 {
-                analysis.seen_top_level_command = true;
-            }
-            let nested_start = analysis.commands.len();
-            scan_extended_test(&test.expr, analysis, depth)?;
-            let unsafe_redirection = scan_redirects(redirects.as_ref(), analysis, depth)?;
-            push_before_nested(
-                analysis,
-                nested_start,
-                CommandInfo {
-                    rendered: format!("[[ {test} ]]"),
-                    program: "[[".into(),
-                    arguments: Vec::new(),
-                    filter_position,
-                    assignment_kind: AssignmentKind::None,
-                    has_unsafe_redirection: unsafe_redirection,
-                },
-            );
-            Ok(())
-        }
     }
 }
 
@@ -711,10 +688,38 @@ fn walk_compound_list(
 
 fn walk_compound(
     command: &CompoundCommand,
+    redirects: Option<&RedirectList>,
     analysis: &mut Analysis,
     depth: usize,
 ) -> Result<(), UnparseableCommand> {
+    // Extended tests must scan their expression and redirects together so
+    // both nested commands and unsafe redirects remain attributed to the test.
+    if !matches!(command, CompoundCommand::ExtendedTest(_)) {
+        scan_redirects(redirects, analysis, depth)?;
+    }
     match command {
+        CompoundCommand::ExtendedTest(test) => {
+            let filter_position = depth > 0 || analysis.seen_top_level_command;
+            if depth == 0 {
+                analysis.seen_top_level_command = true;
+            }
+            let nested_start = analysis.commands.len();
+            scan_extended_test(&test.expr, analysis, depth)?;
+            let unsafe_redirection = scan_redirects(redirects, analysis, depth)?;
+            push_before_nested(
+                analysis,
+                nested_start,
+                CommandInfo {
+                    rendered: format!("[[ {test} ]]"),
+                    program: "[[".into(),
+                    arguments: Vec::new(),
+                    filter_position,
+                    assignment_kind: AssignmentKind::None,
+                    has_unsafe_redirection: unsafe_redirection,
+                },
+            );
+            Ok(())
+        }
         CompoundCommand::Arithmetic(_) => Err(UnparseableCommand(
             "arithmetic commands are not supported by exec policy".into(),
         )),
@@ -994,6 +999,23 @@ mod tests {
             unauthorised_segment(&empty, "[[ x == x ]]"),
             Ok(Some(_))
         ));
+    }
+
+    #[test]
+    fn extended_test_preserves_nested_command_and_redirect_policy() {
+        let empty = policy(&[]);
+        assert_eq!(
+            unauthorised_chain(&empty, "[[ x == x ]] > /dev/null"),
+            Ok(None)
+        );
+        assert!(matches!(
+            unauthorised_chain(&empty, "[[ x == x ]] > result.txt"),
+            Ok(Some(_))
+        ));
+        assert_eq!(
+            unauthorised_chain(&empty, r#"[[ "$(id)" == x ]]"#),
+            Ok(Some("id".into()))
+        );
     }
 
     #[test]
