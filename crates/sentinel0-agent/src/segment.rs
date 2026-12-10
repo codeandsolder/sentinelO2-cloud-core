@@ -472,25 +472,23 @@ fn command_arguments(simple: &SimpleCommand) -> Vec<String> {
         .into_iter()
         .flat_map(|suffix| suffix.0.iter())
         .filter_map(|item| match item {
-            CommandPrefixOrSuffixItem::Word(word) => Some(unquote_str(&word.value)),
+            CommandPrefixOrSuffixItem::Word(word)
+            | CommandPrefixOrSuffixItem::AssignmentWord(_, word) => Some(unquote_str(&word.value)),
             _ => None,
         })
         .collect()
 }
 
 fn assignment_kind(simple: &SimpleCommand) -> AssignmentKind {
+    // The parser also recognizes assignment-shaped arguments in the suffix.
+    // Only assignments before the command name change the shell environment.
+    // Declaration builtins that interpret suffixes as assignments are rejected
+    // separately by the command policy.
     let items = simple
         .prefix
         .as_ref()
         .into_iter()
         .flat_map(|prefix| prefix.0.iter())
-        .chain(
-            simple
-                .suffix
-                .as_ref()
-                .into_iter()
-                .flat_map(|suffix| suffix.0.iter()),
-        )
         .collect::<Vec<_>>();
     if !items
         .iter()
@@ -1036,6 +1034,42 @@ mod tests {
             Ok(Some("LD_PRELOAD=/tmp/evil.so ls".into()))
         );
         assert!(unauthorised_chain(&policy, "for PATH in /tmp/attacker; do ls; done").is_err());
+    }
+
+    #[test]
+    fn assignment_shaped_arguments_are_not_shell_assignments() {
+        let policy = policy(&["ssh", "echo", "make", "export"]);
+        for command in [
+            "ssh -o BatchMode=yes acer true",
+            "ssh -o 'BatchMode=yes' acer true",
+            "echo key=value",
+            "make target CC=clang",
+            "make | grep key=value",
+            "echo PATH=/tmp/example",
+        ] {
+            assert_eq!(unauthorised_chain(&policy, command), Ok(None), "{command}");
+            assert_eq!(
+                unauthorised_segment(&policy, command),
+                Ok(None),
+                "{command}"
+            );
+        }
+        for command in [
+            "PATH=/tmp/example ssh acer true",
+            "PATH=/tmp/example",
+            "export PATH=/tmp/example",
+            "echo key=$(id)",
+            "make | cat key=value",
+        ] {
+            assert!(
+                matches!(unauthorised_chain(&policy, command), Ok(Some(_))),
+                "{command}"
+            );
+            assert!(
+                matches!(unauthorised_segment(&policy, command), Ok(Some(_))),
+                "{command}"
+            );
+        }
     }
 
     #[test]
