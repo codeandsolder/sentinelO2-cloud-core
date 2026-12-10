@@ -211,6 +211,12 @@ fn effective_program<'a>(program: &'a str, argv: &'a [String]) -> Option<&'a str
                 continue;
             }
             if !part.starts_with('-') {
+                // sudo accepts environment assignments interspersed with options
+                // before the command, but not after the explicit -- delimiter.
+                if !part.starts_with(['/', '=']) && part.contains('=') {
+                    index += 1;
+                    continue;
+                }
                 break;
             }
             index += 1;
@@ -247,6 +253,16 @@ mod tests {
         assert_eq!(violation("python3 x.py"), Some("python"));
         assert_eq!(violation("sudo -n pip install x"), Some("pip"));
         assert_eq!(violation("sudo -n -u nobody python3 x.py"), Some("python"));
+        assert_eq!(violation("sudo -n KEY=value python3 x.py"), Some("python"));
+        assert_eq!(
+            violation("sudo KEY=value -u nobody OTHER='x y' pip install x"),
+            Some("pip")
+        );
+        assert_eq!(violation("sudo KEY=value -- python3 x.py"), Some("python"));
+        assert_eq!(violation("sudo -- KEY=value python3 x.py"), None);
+        assert_eq!(violation("sudo echo KEY=value python3"), None);
+        assert_eq!(violation("sudo /tmp/name=value python3"), None);
+
         assert_eq!(violation("uv run python x.py"), None);
         assert_eq!(violation("echo python3"), None);
         assert_eq!(violation("FOO=bar python3 x.py"), Some("python"));
