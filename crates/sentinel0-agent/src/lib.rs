@@ -354,6 +354,8 @@ pub enum AgentError {
     InvalidHeader(#[from] http::header::InvalidHeaderValue),
     #[error("websocket: {0}")]
     WebSocket(#[from] wreq_util::ws::Error),
+    #[error("HTTP client: {0}")]
+    HttpClient(#[from] wreq::Error),
     #[error(transparent)]
     HubConnect(#[from] HubConnectError),
     #[error("protocol JSON: {0}")]
