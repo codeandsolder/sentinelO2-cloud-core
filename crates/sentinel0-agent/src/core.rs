@@ -2014,6 +2014,52 @@ mod tests {
         Ok(())
     }
 
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn exec_preserves_assignment_shaped_arguments_as_data() -> TestResult {
+        for mode in [ExecMode::Allowlist, ExecMode::Strict] {
+            let dir = tempdir().test_value()?;
+            let dispatcher = CoreDispatcher::new(
+                Policy {
+                    audit_path: dir.path().join("audit.jsonl"),
+                    exec_mode: mode,
+                    allowed_commands: vec!["printf".into()],
+                    ..Policy::default()
+                },
+                "/tmp/config".into(),
+                "test",
+            );
+            let command = r#"printf '<%s>\n' a=b empty= nested=a=b append+=x spaces='a b' quote="a'b" literal='$(id)' escaped=\$HOME"#;
+            let Message::Response {
+                ok: true,
+                result: Some(result),
+                ..
+            } = dispatcher
+                .dispatch(
+                    "exec-assignment-arguments",
+                    Op::Exec,
+                    Map::from_iter([("command".into(), Value::String(command.into()))]),
+                )
+                .await
+                .message
+            else {
+                return Err(std::io::Error::other("assignment-shaped arguments refused").into());
+            };
+            assert_eq!(result["returncode"], 0);
+            assert_eq!(
+                result["output"].as_str().map(str::trim_end),
+                Some(
+                    "<a=b>\n<empty=>\n<nested=a=b>\n<append+=x>\n<spaces=a b>\n<quote=a'b>\n<literal=$(id)>\n<escaped=$HOME>"
+                ),
+            );
+            let denied = dispatcher
+                .validate_exec_policy("PATH=/tmp/example printf ok")
+                .test_error()?;
+            assert_eq!(denied.code, "command_not_allowed");
+        }
+        Ok(())
+    }
+
     #[tokio::test]
     async fn exec_and_file_ops_cover_self_hosting_minimum() -> TestResult {
         let dir = tempdir().test_value()?;
