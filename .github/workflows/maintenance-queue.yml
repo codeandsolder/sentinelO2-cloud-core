@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   rust-release-queue:
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-release-review.yml@27073f3ec1a8e1ab0181c9bd46dbc33e7a4154ca # main
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-release-review.yml@7f7207bf30084053ea56f878e0ee5b7d1c6a7b03 # main
 
   upstream-parity-queue:
     runs-on: ubuntu-26.04
@@ -28,11 +28,11 @@ jobs:
 
       - name: Resolve the native quarantined compiler
         id: compiler
-        uses: codeandsolder/ci-workflows/.github/actions/resolve-rust-toolchain@27073f3ec1a8e1ab0181c9bd46dbc33e7a4154ca # main
+        uses: codeandsolder/ci-workflows/.github/actions/resolve-rust-toolchain@7f7207bf30084053ea56f878e0ee5b7d1c6a7b03 # main
       - name: Install pinned Rust
         run: rustup show active-toolchain
       - name: Setup mandatory sccache
-        uses: codeandsolder/ci-workflows/.github/actions/setup-sccache@27073f3ec1a8e1ab0181c9bd46dbc33e7a4154ca # main
+        uses: codeandsolder/ci-workflows/.github/actions/setup-sccache@7f7207bf30084053ea56f878e0ee5b7d1c6a7b03 # main
         with:
           rust-toolchain: ${{ steps.compiler.outputs.channel }}
 
@@ -128,4 +128,4 @@ jobs:
 
       - name: Finalize mandatory sccache
         if: always()
-        uses: codeandsolder/ci-workflows/.github/actions/finalize-sccache@27073f3ec1a8e1ab0181c9bd46dbc33e7a4154ca # main
+        uses: codeandsolder/ci-workflows/.github/actions/finalize-sccache@7f7207bf30084053ea56f878e0ee5b7d1c6a7b03 # main

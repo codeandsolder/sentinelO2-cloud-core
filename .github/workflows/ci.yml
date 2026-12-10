@@ -25,12 +25,19 @@ jobs:
     name: Rust Linux tests
     permissions:
       contents: read
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@27073f3ec1a8e1ab0181c9bd46dbc33e7a4154ca # main
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@7f7207bf30084053ea56f878e0ee5b7d1c6a7b03 # main
     with:
       runner: ubuntu-26.04
       command: |
-        sudo apt-get update -qq
-        sudo apt-get install -y --no-install-recommends ripgrep shellcheck
+        missing=()
+        command -v rg >/dev/null || missing+=(ripgrep)
+        command -v shellcheck >/dev/null || missing+=(shellcheck)
+        if ((${#missing[@]})); then
+          sudo apt-get -o APT::Update::Error-Mode=any -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends -- "${missing[@]}"
+        fi
+        rg --version
+        shellcheck --version
         cargo metadata --locked --format-version 1 >/dev/null
         cargo fmt --all -- --check
         cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
@@ -46,7 +53,7 @@ jobs:
     name: Rust Windows native check and smoke
     permissions:
       contents: read
-    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@27073f3ec1a8e1ab0181c9bd46dbc33e7a4154ca # main
+    uses: codeandsolder/ci-workflows/.github/workflows/rust-sccache.yml@7f7207bf30084053ea56f878e0ee5b7d1c6a7b03 # main
     with:
       runner: windows-2025
       command: |
@@ -64,14 +71,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Resolve the native quarantined compiler
         id: compiler
-        uses: codeandsolder/ci-workflows/.github/actions/resolve-rust-toolchain@27073f3ec1a8e1ab0181c9bd46dbc33e7a4154ca # main
+        uses: codeandsolder/ci-workflows/.github/actions/resolve-rust-toolchain@7f7207bf30084053ea56f878e0ee5b7d1c6a7b03 # main
       - name: Install pinned Rust
         run: rustup show active-toolchain
       - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f # v2.90.18
         with:
           tool: cargo-fuzz
       - name: Setup mandatory sccache
-        uses: codeandsolder/ci-workflows/.github/actions/setup-sccache@27073f3ec1a8e1ab0181c9bd46dbc33e7a4154ca # main
+        uses: codeandsolder/ci-workflows/.github/actions/setup-sccache@7f7207bf30084053ea56f878e0ee5b7d1c6a7b03 # main
         with:
           rust-toolchain: ${{ steps.compiler.outputs.channel }}
       - name: Protocol JSON
@@ -80,7 +87,7 @@ jobs:
         run: cargo fuzz run binary_frame --target x86_64-unknown-linux-gnu -- -runs=10000
       - name: Finalize mandatory sccache
         if: always()
-        uses: codeandsolder/ci-workflows/.github/actions/finalize-sccache@27073f3ec1a8e1ab0181c9bd46dbc33e7a4154ca # main
+        uses: codeandsolder/ci-workflows/.github/actions/finalize-sccache@7f7207bf30084053ea56f878e0ee5b7d1c6a7b03 # main
 
   release:
     name: Release binary
@@ -94,11 +101,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Resolve the native quarantined compiler
         id: compiler
-        uses: codeandsolder/ci-workflows/.github/actions/resolve-rust-toolchain@27073f3ec1a8e1ab0181c9bd46dbc33e7a4154ca # main
+        uses: codeandsolder/ci-workflows/.github/actions/resolve-rust-toolchain@7f7207bf30084053ea56f878e0ee5b7d1c6a7b03 # main
       - name: Install pinned Rust
         run: rustup show active-toolchain
       - name: Setup mandatory sccache
-        uses: codeandsolder/ci-workflows/.github/actions/setup-sccache@27073f3ec1a8e1ab0181c9bd46dbc33e7a4154ca # main
+        uses: codeandsolder/ci-workflows/.github/actions/setup-sccache@7f7207bf30084053ea56f878e0ee5b7d1c6a7b03 # main
         with:
           rust-toolchain: ${{ steps.compiler.outputs.channel }}
       - name: Build
@@ -107,7 +114,7 @@ jobs:
         run: ./target/release/sentinelx-core --help >/dev/null
       - name: Finalize mandatory sccache
         if: always()
-        uses: codeandsolder/ci-workflows/.github/actions/finalize-sccache@27073f3ec1a8e1ab0181c9bd46dbc33e7a4154ca # main
+        uses: codeandsolder/ci-workflows/.github/actions/finalize-sccache@7f7207bf30084053ea56f878e0ee5b7d1c6a7b03 # main
       - name: Package installer and checksum
         run: |
           cp scripts/install-linux.sh target/release/install-linux.sh
@@ -134,11 +141,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Resolve the native quarantined compiler
         id: compiler
-        uses: codeandsolder/ci-workflows/.github/actions/resolve-rust-toolchain@27073f3ec1a8e1ab0181c9bd46dbc33e7a4154ca # main
+        uses: codeandsolder/ci-workflows/.github/actions/resolve-rust-toolchain@7f7207bf30084053ea56f878e0ee5b7d1c6a7b03 # main
       - name: Install pinned Rust
         run: rustup show active-toolchain
       - name: Setup mandatory sccache
-        uses: codeandsolder/ci-workflows/.github/actions/setup-sccache@27073f3ec1a8e1ab0181c9bd46dbc33e7a4154ca # main
+        uses: codeandsolder/ci-workflows/.github/actions/setup-sccache@7f7207bf30084053ea56f878e0ee5b7d1c6a7b03 # main
         with:
           rust-toolchain: ${{ steps.compiler.outputs.channel }}
       - name: Build native executable
@@ -150,7 +157,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Finalize mandatory sccache
         if: always()
-        uses: codeandsolder/ci-workflows/.github/actions/finalize-sccache@27073f3ec1a8e1ab0181c9bd46dbc33e7a4154ca # main
+        uses: codeandsolder/ci-workflows/.github/actions/finalize-sccache@7f7207bf30084053ea56f878e0ee5b7d1c6a7b03 # main
       - name: Checksum
         shell: pwsh
         run: |
