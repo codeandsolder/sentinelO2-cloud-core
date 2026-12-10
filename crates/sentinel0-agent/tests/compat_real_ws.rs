@@ -934,7 +934,7 @@ async fn dispatcher_panic_becomes_internal_error_without_killing_socket_loop() -
     let cancel = CancellationToken::new();
     let server_cancel = cancel.clone();
 
-    let server = tokio::spawn(async move {
+    let server = async move {
         let mut ws = accept_agent(&listener).await?;
         welcome(&mut ws, "sess_panic").await?;
 
@@ -953,19 +953,16 @@ async fn dispatcher_panic_becomes_internal_error_without_killing_socket_loop() -
         .await
         .test_value()?;
 
-        let reply = tokio::time::timeout(Duration::from_millis(150), ws.next())
-            .await
-            .test_value()?
-            .test_value()?
-            .test_value()?;
+        let reply = next_non_heartbeat(&mut ws).await?;
         let WsMessage::Text(reply) = reply else {
             return Err(std::io::Error::other("expected response").into());
         };
-        let Message::Response { ok, error, .. } =
+        let Message::Response { id, ok, error, .. } =
             serde_json::from_str::<Message>(&reply).test_value()?
         else {
             return Err(std::io::Error::other("expected response message").into());
         };
+        assert_eq!(id, "req_panic");
         assert!(!ok);
         assert_eq!(error.test_value()?.code, "internal_error");
 
@@ -978,11 +975,7 @@ async fn dispatcher_panic_becomes_internal_error_without_killing_socket_loop() -
         ))
         .await
         .test_value()?;
-        let pong = tokio::time::timeout(Duration::from_millis(100), ws.next())
-            .await
-            .test_value()?
-            .test_value()?
-            .test_value()?;
+        let pong = next_non_heartbeat(&mut ws).await?;
         assert!(matches!(
             serde_json::from_str::<Message>(match &pong {
                 WsMessage::Text(text) => text,
@@ -995,14 +988,23 @@ async fn dispatcher_panic_becomes_internal_error_without_killing_socket_loop() -
         server_cancel.cancel();
         let _ = ws.close(None).await;
         Ok::<(), common::TestFailure>(())
-    });
+    };
 
-    let agent = Agent::new(config(addr), PanickingDispatcher).test_value()?;
-    tokio::time::timeout(Duration::from_millis(300), agent.run(cancel.clone()))
-        .await
-        .test_value()?
-        .test_value()?;
-    server.await.test_value()??;
+    // This is a protocol/recovery contract, not a latency benchmark. Bound the
+    // complete exchange, while letting the reply and pong drive progress.
+    let mut config = config(addr);
+    config.connect_timeout = Duration::from_secs(2);
+    config.welcome_timeout = Duration::from_secs(2);
+    let agent = Agent::new(config, PanickingDispatcher).test_value()?;
+    let run = async {
+        agent.run(cancel).await.test_value()?;
+        Ok::<(), common::TestFailure>(())
+    };
+    tokio::time::timeout(Duration::from_secs(5), async {
+        tokio::try_join!(server, run)
+    })
+    .await
+    .test_value()??;
     Ok(())
 }
 
