@@ -195,7 +195,7 @@ dependencies = [
 [[package]]
 name = "brush-parser"
 version = "0.4.0"
-source = "git+https://github.com/codeandsolder/cargo-patches.git?rev=43dee58133c540bcfd7e3b859cd0c618be125baa#43dee58133c540bcfd7e3b859cd0c618be125baa"
+source = "git+https://github.com/codeandsolder/cargo-patches.git?tag=brush-parser-v0.0.1#43dee58133c540bcfd7e3b859cd0c618be125baa"
 dependencies = [
  "bon",
  "getrandom",
