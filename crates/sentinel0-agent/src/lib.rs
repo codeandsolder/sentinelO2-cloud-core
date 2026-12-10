@@ -105,11 +105,11 @@ use tokio::{
 };
 use tokio_util::sync::CancellationToken;
 use tracing::{debug, info, warn};
-use wreq::ws::message::{CloseCode, Message as WsMessage};
+use wreq_util::ws::message::{CloseCode, Message as WsMessage};
 
 const MAX_IN_FLIGHT_TASKS: usize = 64;
 
-type AgentWebSocket = wreq::ws::WebSocket;
+type AgentWebSocket = wreq_util::ws::WebSocket;
 
 fn add_response_time(message: &mut Message) {
     if let Message::Response {
@@ -353,7 +353,9 @@ pub enum AgentError {
     #[error("bad authorization header: {0}")]
     InvalidHeader(#[from] http::header::InvalidHeaderValue),
     #[error("websocket: {0}")]
-    WebSocket(#[from] wreq::Error),
+    WebSocket(#[from] wreq_util::ws::Error),
+    #[error("HTTP client: {0}")]
+    HttpClient(#[from] wreq::Error),
     #[error(transparent)]
     HubConnect(#[from] HubConnectError),
     #[error("protocol JSON: {0}")]

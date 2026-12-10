@@ -5,7 +5,7 @@ use crate::{
 use futures_util::StreamExt;
 use std::time::Duration;
 use tokio::time::timeout;
-use wreq::ws::message::{CloseCode, Message as WsMessage};
+use wreq_util::ws::message::{CloseCode, Message as WsMessage};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PreflightResult {
@@ -69,7 +69,11 @@ async fn verify_enrollment_with_timeouts(
         Ok(Err(HubConnectError::Status(status))) => {
             return PreflightResult::failed("rejected_by_hub", format!("HTTP {status}"));
         }
-        Ok(Err(HubConnectError::Transport(error))) if error.is_connect() || error.is_timeout() => {
+        Ok(Err(HubConnectError::Transport(error)))
+            if error
+                .as_http()
+                .is_some_and(|http| http.is_connect() || http.is_timeout()) =>
+        {
             return PreflightResult::failed("unreachable", error.to_string());
         }
         Ok(Err(error)) => return PreflightResult::failed("error", error.to_string()),

@@ -222,7 +222,7 @@ dependencies = [
 [[package]]
 name = "btls"
 version = "0.5.6"
-source = "git+https://github.com/codeandsolder/btls-fast.git?rev=f8e21550677b9e63ea0efa350e70eac28216b709#f8e21550677b9e63ea0efa350e70eac28216b709"
+source = "git+https://github.com/codeandsolder/btls-fast.git?rev=61d6a91f6e8031568a7e44f1bf51ae71456ee9d3#61d6a91f6e8031568a7e44f1bf51ae71456ee9d3"
 dependencies = [
  "bitflags",
  "btls-sys",
@@ -234,7 +234,7 @@ dependencies = [
 [[package]]
 name = "btls-sys"
 version = "0.5.6"
-source = "git+https://github.com/codeandsolder/btls-fast.git?rev=f8e21550677b9e63ea0efa350e70eac28216b709#f8e21550677b9e63ea0efa350e70eac28216b709"
+source = "git+https://github.com/codeandsolder/btls-fast.git?rev=61d6a91f6e8031568a7e44f1bf51ae71456ee9d3#61d6a91f6e8031568a7e44f1bf51ae71456ee9d3"
 dependencies = [
  "bindgen",
  "cmake",
@@ -753,7 +753,7 @@ dependencies = [
 [[package]]
 name = "http2"
 version = "0.5.20"
-source = "git+https://github.com/codeandsolder/cargo-patches.git?tag=wreq-transport-v0.0.1#9daeef991e0e236804a7f0fd7d803fe9cac9f998"
+source = "git+https://github.com/codeandsolder/cargo-patches.git?tag=wreq-transport-v0.0.2#f7f3160031fa6ddb6cd8eb586259c8640235bd63"
 dependencies = [
  "atomic-waker",
  "bytes",
@@ -1043,7 +1043,7 @@ checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 [[package]]
 name = "netty"
 version = "0.2.5"
-source = "git+https://github.com/codeandsolder/cargo-patches.git?tag=wreq-transport-v0.0.1#9daeef991e0e236804a7f0fd7d803fe9cac9f998"
+source = "git+https://github.com/codeandsolder/cargo-patches.git?tag=wreq-transport-v0.0.2#f7f3160031fa6ddb6cd8eb586259c8640235bd63"
 dependencies = [
  "bytes",
  "futures-channel",
@@ -1056,6 +1056,7 @@ dependencies = [
  "smallvec",
  "tokio",
  "tokio-util",
+ "tower-service",
  "want",
 ]
 
@@ -1495,6 +1496,7 @@ dependencies = [
  "wait-timeout",
  "walkdir",
  "wreq",
+ "wreq-util",
  "yaml_serde",
 ]
 
@@ -1855,7 +1857,7 @@ dependencies = [
 [[package]]
 name = "tokio-btls"
 version = "0.5.6"
-source = "git+https://github.com/codeandsolder/btls-fast.git?rev=f8e21550677b9e63ea0efa350e70eac28216b709#f8e21550677b9e63ea0efa350e70eac28216b709"
+source = "git+https://github.com/codeandsolder/btls-fast.git?rev=61d6a91f6e8031568a7e44f1bf51ae71456ee9d3#61d6a91f6e8031568a7e44f1bf51ae71456ee9d3"
 dependencies = [
  "btls",
  "btls-sys",
@@ -2260,7 +2262,7 @@ dependencies = [
 [[package]]
 name = "wreq"
 version = "0.16.1"
-source = "git+https://github.com/codeandsolder/wreq-exp.git?rev=041b02ba8134c4ef0d9b453e880025374703e465#041b02ba8134c4ef0d9b453e880025374703e465"
+source = "git+https://github.com/codeandsolder/wreq-exp.git?rev=fe4bbd1431a3ad651b73eb8d15eea7bc24c19631#fe4bbd1431a3ad651b73eb8d15eea7bc24c19631"
 dependencies = [
  "base64",
  "btls",
@@ -2271,7 +2273,6 @@ dependencies = [
  "http-body",
  "http-body-util",
  "http2",
- "httparse",
  "ipnet",
  "libc",
  "lru",
@@ -2283,11 +2284,23 @@ dependencies = [
  "sync_wrapper",
  "tokio",
  "tokio-btls",
- "tokio-tungstenite",
  "tokio-util",
  "tower",
  "url",
  "webpki-root-certs",
+]
+
+[[package]]
+name = "wreq-util"
+version = "0.2.1"
+source = "git+https://github.com/codeandsolder/wreq-util-exp.git?rev=565df1c425580b3f9d8fa427065b1896243380ac#565df1c425580b3f9d8fa427065b1896243380ac"
+dependencies = [
+ "bytes",
+ "futures-util",
+ "http",
+ "pin-project-lite",
+ "tokio-tungstenite",
+ "wreq",
 ]
 
 [[package]]
