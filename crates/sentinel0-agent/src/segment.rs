@@ -484,22 +484,15 @@ fn assignment_kind(simple: &SimpleCommand) -> AssignmentKind {
     // Only assignments before the command name change the shell environment.
     // Declaration builtins that interpret suffixes as assignments are rejected
     // separately by the command policy.
-    let items = simple
-        .prefix
-        .as_ref()
-        .into_iter()
-        .flat_map(|prefix| prefix.0.iter())
-        .collect::<Vec<_>>();
-    if !items
-        .iter()
-        .any(|item| matches!(item, CommandPrefixOrSuffixItem::AssignmentWord(_, _)))
-    {
+    let Some(prefix) = &simple.prefix else {
+        return AssignmentKind::None;
+    };
+    let is_assignment = |item: &CommandPrefixOrSuffixItem| {
+        matches!(item, CommandPrefixOrSuffixItem::AssignmentWord(_, _))
+    };
+    if !prefix.0.iter().any(is_assignment) {
         AssignmentKind::None
-    } else if simple.word_or_name.is_none()
-        && items
-            .iter()
-            .all(|item| matches!(item, CommandPrefixOrSuffixItem::AssignmentWord(_, _)))
-    {
+    } else if simple.word_or_name.is_none() && prefix.0.iter().all(is_assignment) {
         AssignmentKind::Only
     } else {
         AssignmentKind::WithCommand
@@ -1046,6 +1039,13 @@ mod tests {
             "make target CC=clang",
             "make | grep key=value",
             "echo PATH=/tmp/example",
+            "echo key= key==value key+=suffix key='with spaces'",
+            "echo 'key'=value k\\ey=value",
+            "echo key='a;b|c&d'",
+            "echo key=~ key=\"$HOME\"",
+            "echo '$(id)' key='$(id)'",
+            "echo value=1; echo value=2",
+            "echo x=y >/dev/null",
         ] {
             assert_eq!(unauthorised_chain(&policy, command), Ok(None), "{command}");
             assert_eq!(
@@ -1058,8 +1058,15 @@ mod tests {
             "PATH=/tmp/example ssh acer true",
             "PATH=/tmp/example",
             "export PATH=/tmp/example",
+            "PATH= /usr/bin/true",
+            "PATH+=:/tmp/example echo value",
+            "array[0]=value echo value",
+            "array=(one two) echo value",
             "echo key=$(id)",
+            "echo key=\"$(id)\"",
+            "echo key=`id`",
             "make | cat key=value",
+            "make | grep key=value other=value",
         ] {
             assert!(
                 matches!(unauthorised_chain(&policy, command), Ok(Some(_))),
