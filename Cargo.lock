@@ -1495,7 +1495,7 @@ dependencies = [
  "url",
  "wait-timeout",
  "walkdir",
- "wreq 0.16.1 (git+https://github.com/codeandsolder/wreq-exp.git?rev=88a08085b8998f668bbe262f26db6b8ecdb9488a)",
+ "wreq",
  "wreq-util",
  "yaml_serde",
 ]
@@ -1519,7 +1519,7 @@ dependencies = [
  "futures-util",
  "thiserror",
  "tokio",
- "wreq 0.16.1 (git+https://github.com/codeandsolder/wreq-exp.git?rev=88a08085b8998f668bbe262f26db6b8ecdb9488a)",
+ "wreq",
 ]
 
 [[package]]
@@ -1536,7 +1536,7 @@ dependencies = [
  "tokio",
  "toml",
  "url",
- "wreq 0.16.1 (git+https://github.com/codeandsolder/wreq-exp.git?rev=88a08085b8998f668bbe262f26db6b8ecdb9488a)",
+ "wreq",
 ]
 
 [[package]]
@@ -2291,42 +2291,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "wreq"
-version = "0.16.1"
-source = "git+https://github.com/codeandsolder/wreq-exp.git?rev=fe4bbd1431a3ad651b73eb8d15eea7bc24c19631#fe4bbd1431a3ad651b73eb8d15eea7bc24c19631"
-dependencies = [
- "base64",
- "btls",
- "btls-sys",
- "bytes",
- "futures-util",
- "http",
- "http-body",
- "http-body-util",
- "ipnet",
- "libc",
- "lru",
- "netty",
- "percent-encoding",
- "pin-project-lite",
- "socket2",
- "tokio",
- "tokio-btls",
- "tower",
- "url",
-]
-
-[[package]]
 name = "wreq-util"
 version = "0.2.1"
-source = "git+https://github.com/codeandsolder/wreq-util-exp.git?rev=565df1c425580b3f9d8fa427065b1896243380ac#565df1c425580b3f9d8fa427065b1896243380ac"
+source = "git+https://github.com/codeandsolder/wreq-util-exp.git?rev=14e13ccc8e4f90e89c64c97cd769c207ef412a57#14e13ccc8e4f90e89c64c97cd769c207ef412a57"
 dependencies = [
  "bytes",
  "futures-util",
  "http",
  "pin-project-lite",
  "tokio-tungstenite",
- "wreq 0.16.1 (git+https://github.com/codeandsolder/wreq-exp.git?rev=fe4bbd1431a3ad651b73eb8d15eea7bc24c19631)",
+ "wreq",
 ]
 
 [[package]]
