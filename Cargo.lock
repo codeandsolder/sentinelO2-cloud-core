@@ -1495,7 +1495,7 @@ dependencies = [
  "url",
  "wait-timeout",
  "walkdir",
- "wreq",
+ "wreq 0.16.1 (git+https://github.com/codeandsolder/wreq-exp.git?rev=367060a452ce57328ddb36435d97478d53f31946)",
  "wreq-util",
  "yaml_serde",
 ]
@@ -1519,7 +1519,7 @@ dependencies = [
  "futures-util",
  "thiserror",
  "tokio",
- "wreq",
+ "wreq 0.16.1 (git+https://github.com/codeandsolder/wreq-exp.git?rev=367060a452ce57328ddb36435d97478d53f31946)",
 ]
 
 [[package]]
@@ -1536,7 +1536,7 @@ dependencies = [
  "tokio",
  "toml",
  "url",
- "wreq",
+ "wreq 0.16.1 (git+https://github.com/codeandsolder/wreq-exp.git?rev=367060a452ce57328ddb36435d97478d53f31946)",
 ]
 
 [[package]]
@@ -2262,7 +2262,7 @@ dependencies = [
 [[package]]
 name = "wreq"
 version = "0.16.1"
-source = "git+https://github.com/codeandsolder/wreq-exp.git?rev=7819f86be9e005882a7469fac21414fddda2efc1#7819f86be9e005882a7469fac21414fddda2efc1"
+source = "git+https://github.com/codeandsolder/wreq-exp.git?rev=367060a452ce57328ddb36435d97478d53f31946#367060a452ce57328ddb36435d97478d53f31946"
 dependencies = [
  "base64",
  "btls",
@@ -2291,6 +2291,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "wreq"
+version = "0.16.1"
+source = "git+https://github.com/codeandsolder/wreq-exp.git?rev=7819f86be9e005882a7469fac21414fddda2efc1#7819f86be9e005882a7469fac21414fddda2efc1"
+dependencies = [
+ "base64",
+ "btls",
+ "btls-sys",
+ "bytes",
+ "futures-util",
+ "http",
+ "http-body",
+ "http-body-util",
+ "ipnet",
+ "libc",
+ "lru",
+ "netty",
+ "percent-encoding",
+ "pin-project-lite",
+ "socket2",
+ "tokio",
+ "tokio-btls",
+ "tower",
+ "url",
+]
+
+[[package]]
 name = "wreq-util"
 version = "0.2.1"
 source = "git+https://github.com/codeandsolder/wreq-util-exp.git?rev=c5e576c68b5e51fafc7f83c44829f30088a22897#c5e576c68b5e51fafc7f83c44829f30088a22897"
@@ -2300,7 +2326,7 @@ dependencies = [
  "http",
  "pin-project-lite",
  "tokio-tungstenite",
- "wreq",
+ "wreq 0.16.1 (git+https://github.com/codeandsolder/wreq-exp.git?rev=7819f86be9e005882a7469fac21414fddda2efc1)",
 ]
 
 [[package]]
