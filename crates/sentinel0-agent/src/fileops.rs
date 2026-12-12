@@ -12,7 +12,7 @@ use std::{
     fs,
     io::{self, Read, Seek},
     path::{Path, PathBuf},
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime},
 };
 use walkdir::WalkDir;
 
@@ -38,8 +38,8 @@ const SKIP_EXTS: &[&str] = &[
     "dylib", "exe", "bin", "woff", "woff2", "ttf", "otf", "class", "jar",
 ];
 
-fn mtime(meta: &fs::Metadata) -> Option<String> {
-    let dt = sentinel0_proto::clock::from_system_time(meta.modified().ok()?)?;
+fn mtime(modified: io::Result<SystemTime>) -> Option<String> {
+    let dt = sentinel0_proto::clock::from_system_time(modified.ok()?)?;
     Some(sentinel0_proto::clock::timestamp(
         dt,
         sentinel0_proto::clock::UtcSuffix::Compact,
@@ -47,7 +47,7 @@ fn mtime(meta: &fs::Metadata) -> Option<String> {
     ))
 }
 
-fn kind(meta: &fs::Metadata) -> &'static str {
+fn kind(meta: &walkdir::Metadata) -> &'static str {
     let ty = meta.file_type();
     if ty.is_dir() {
         "dir"
@@ -537,7 +537,7 @@ pub fn read(policy: &Policy, payload: &Map<String, Value>) -> HandlerResult {
             ("preview_hex".into(), Value::String(preview)),
             (
                 "modified_at".into(),
-                mtime(&meta).map_or(Value::Null, Value::String),
+                mtime(meta.modified()).map_or(Value::Null, Value::String),
             ),
             ("truncated".into(), Value::Bool(true)),
         ]));
@@ -568,7 +568,7 @@ pub fn read(policy: &Policy, payload: &Map<String, Value>) -> HandlerResult {
         ("truncated".into(), Value::Bool(truncated)),
         (
             "modified_at".into(),
-            mtime(&meta).map_or(Value::Null, Value::String),
+            mtime(meta.modified()).map_or(Value::Null, Value::String),
         ),
     ]);
     if range.is_some() {
@@ -709,7 +709,7 @@ enum Traversal {
 fn scan_entries(
     root: &Path,
     traversal: Traversal,
-) -> impl Iterator<Item = walkdir::Result<walkdir::DirEntry>> {
+) -> impl Iterator<Item = Result<walkdir::DirEntry, walkdir::Error>> {
     let mut walk = WalkDir::new(root).follow_root_links(false);
     if let Traversal::List { depth, .. } = traversal {
         walk = walk.min_depth(1).max_depth(depth).sort_by_file_name();
@@ -811,7 +811,7 @@ fn scan_list(
             "name": rel,
             "type": kind(&meta),
             "size": meta.len(),
-            "mtime": mtime(&meta),
+            "mtime": mtime(meta.modified()),
         }));
         if scan.entries.len() >= policy.file_ops_max_list_entries {
             scan.truncated = true;
