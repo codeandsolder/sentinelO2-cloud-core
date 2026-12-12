@@ -51,7 +51,7 @@ tokio = { version = "1.53.1", features = ["macros", "rt-multi-thread", "net", "t
 tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["handshake"] }
 tokio-util = { version = "0.7.19", features = ["rt"] }
 url = "2.5.8"
-walkdir = "2.5.0"
+walkdir = "3.0.0"
 wait-timeout = "0.2.1"
 yaml_serde = "0.10.7"
 
